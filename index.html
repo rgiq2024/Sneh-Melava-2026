@@ -22,6 +22,7 @@ button,input,textarea{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.ghost{background:var(--g2);color:var(--ink)}.btn.wa{background:#1f9d55}.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn[disabled]{opacity:.55}
+[hidden]{display:none!important}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -135,6 +136,7 @@ body.locked{overflow:hidden}
 .gal{columns:2 160px;column-gap:10px}
 .gal button{display:block;width:100%;margin:0 0 10px;padding:0;border:0;background:none;cursor:pointer;break-inside:avoid;border-radius:14px;overflow:hidden;position:relative}
 .gal img{width:100%;display:block;background:var(--g2);min-height:80px}
+.gal .empty{column-span:all;margin-bottom:10px}
 .gal span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:13px;color:#fff;text-align:start;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 </style>
 <section class="view" id="v-photos">
@@ -270,9 +272,9 @@ function studentForm(s){
     if(!fd.name){$('#ferr').textContent='Please enter a name.';return}
     const row={...fd,photo,photoData,updated:Date.now()};
     if(!db||canWrite===false)return fallback(row);
-    $('#sbtn').disabled=true;
-    try{await (s.id?db.doc('students/'+s.id):db.collection('students').doc()).set(row);close()}
-    catch(err){$('#sbtn').disabled=false;if(err&&err.code==='invalid_argument'){canWrite=false;fallback(row)}else $('#ferr').textContent='Could not save ('+(err&&err.code||'error')+'). Please try again.'}};
+    const ref=s.id?db.doc('students/'+s.id):db.collection('students').doc();
+    close();status('Saving your card…');
+    ref.set(row).then(()=>status(''),err=>{if(err&&err.code==='invalid_argument'){canWrite=false;studentForm({...row,id:s.id});fallback(row);status('')}else status('Your card could not be saved ('+(err&&err.code||'error')+'). Please try again.')})};
 }
 
 function fallback(row){
@@ -347,6 +349,11 @@ $('#driveBtn').onclick=async()=>{
   }catch(e){note.textContent=(DMSG[e&&e.code]||('Stopped after '+done+' photo(s): '+(e&&(e.message||e.code)||'error')+'. Tap again to continue.'))}
   btn.disabled=false};
 
+// The viewer's sandbox blocks native form submission, so submit forms from script.
+const send=f=>f.dispatchEvent(new Event('submit',{cancelable:true}));
+document.addEventListener('click',e=>{const b=e.target.closest('form button');if(b&&b.type!=='button'&&!b.disabled&&!b.hasAttribute('data-close')){e.preventDefault();send(b.form)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('form input:not([type=file])')){e.preventDefault();send(e.target.form)}},true);
+
 function route(){const v=(location.hash||'#event').slice(1);const ok=['event','classmates','photos'].includes(v)?v:'event';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));window.scrollTo(0,0)}
@@ -355,7 +362,7 @@ renderEvent();renderStudents();renderPhotos();
 
 (async()=>{
   const timer=setTimeout(()=>status('Shared data can’t be reached yet. Showing event details.'),10000);
-  if(typeof claude==='undefined'){clearTimeout(timer);ev.poster='';renderEvent();$('#poster').hidden=false;$('#posterImg').src='poster.jpg';status('Classmates and photos are shared through the Claude app link.');$('#addMe').hidden=true;return}
+  if(typeof claude==='undefined'){clearTimeout(timer);ev.poster='';renderEvent();$('#poster').hidden=false;$('#posterImg').src='poster.jpg';status('Classmates and photos are shared through the Claude app link.');$('#addMe').hidden=true;$('#addPh').hidden=true;$('#phNote').textContent='Open the Claude app link to add and see photos.';return}
   try{db=await claude.use('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);status('Sign in to see classmates and photos.');return}
   try{user=await claude.use('user')}catch(e){}
