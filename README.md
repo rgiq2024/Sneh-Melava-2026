@@ -10,9 +10,10 @@ Mobile web app for the reunion of **Shrimati Narmadabai Agrawal Vidyalaya, Donga
 - `index.html` — the whole app (HTML, CSS and JS in one file)
 - `poster.jpg` — the invitation poster
 
-## Note on shared data
-Classmate cards and photos are saved through the Claude artifact runtime (`claude.use("db")` and `claude.use("assets")`).
-They work in the hosted Claude artifact. Opened directly from this repo or GitHub Pages, the page shows the event details and poster only.
+## Shared data
+- In the Claude artifact, cards and photos are saved through Claude's own storage.
+- On GitHub Pages, they are saved in Supabase (table `app_docs`, storage bucket `photos`). Run `docs/supabase-setup.sql` once in the Supabase SQL Editor, then add the login keys.
+- The Supabase key in `index.html` is the *publishable* key, which is meant to be public. Access to the data is checked by the database using the class login.
 
 ## Access
 The app opens behind a login screen (one shared class Login ID and password, set by the organiser in *Edit event details*).
