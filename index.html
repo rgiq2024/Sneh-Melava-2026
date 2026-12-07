@@ -37,10 +37,15 @@ button,input,textarea{font:inherit;color:inherit}
 .gate label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .gate input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
 body.locked{overflow:hidden}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0 2px;border-radius:14px;background:var(--g2)}
+.role{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--mute);font:700 15px Mukta,sans-serif;cursor:pointer}
+.role.on{background:var(--card);color:var(--g);box-shadow:0 2px 8px rgba(22,58,28,.15)}
+.gate.admin form{box-shadow:0 0 0 3px #f2a516,0 20px 50px rgba(0,0,0,.25)}
 </style>
 <div class="gate" id="gate"><form id="gf" autocomplete="on">
   <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#2f7d32" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
   <h2>स्नेह मेळावा 2026</h2><p>Class 10, 1999–2000 · members only</p>
+  <div class="roles" hidden role="group" aria-label="Login as"><button type="button" class="role on" data-role="member">Classmate</button><button type="button" class="role" data-role="admin">Admin</button></div>
   <label for="g-id">Login ID</label><input id="g-id" name="username" value="batch2000" autocomplete="username" autocapitalize="none" required>
   <label for="g-pw">Password</label><input id="g-pw" name="password" type="password" autocomplete="current-password" required>
   <label for="g-name">Your name <span class="note">(shown on photos you add)</span></label><input id="g-name" name="nm">
@@ -170,6 +175,10 @@ body.locked{overflow:hidden}
 .mpw .tear>div{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#2f7d32;color:#fff;display:grid;place-items:center;font:700 13px Mukta,sans-serif}
 .mpw .tear img,.mpw .tear span{transform:rotate(45deg);width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
 .mpw .nm{margin-top:14px;max-width:120px;padding:1px 8px;border-radius:99px;background:#fff;color:#163a1c;font:700 12px/1.5 Mukta,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mclus{position:relative;width:70px;height:50px}
+.mclus img{position:absolute;top:3px;width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.mclus b{position:absolute;right:0;top:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:linear-gradient(135deg,#f2a516,#e07b00);color:#fff;border:2px solid #fff;font:800 13px/22px Mukta,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.mclus:not(:has(img)) b{left:12px;right:auto;top:2px;width:46px;height:46px;line-height:42px;font-size:17px;background:linear-gradient(135deg,#43a047,#1b5e20)}
 .mpin{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #f2a516,0 4px 10px rgba(0,0,0,.35);overflow:hidden;background:#2f7d32;color:#fff;display:grid;place-items:center;font:700 13px Mukta,sans-serif}
 .mpin img{width:100%;height:100%;object-fit:cover}
 .mschool{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#f2a516,#e07b00);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.4);display:grid;place-items:center}
@@ -309,43 +318,70 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dupdel]');
 const SCHOOL=[20.207430934152388,76.8983052480534];
 const kmTo=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const fmtKm=k=>k<10?k.toFixed(1)+' km':Math.round(k).toLocaleString('en-IN')+' km';
-function placeOf(s){const c=coords(s.loc);if(!c)return null;const [a,b]=c.split(',').map(Number);return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+function parseLL(t){t=String(t||'');const m=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(t)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t)||/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(t);if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+const geoQ=s=>[s.addr,s.city].filter(Boolean).join(', ').trim();
+const geoGet=q=>{try{return JSON.parse(LS.get('geo:'+q.toLowerCase())||'null')}catch(e){return null}};
+function placeOf(s){const p=parseLL(s.loc);if(p)return {p,exact:true};
+  if(Array.isArray(s.geo)&&s.geo.length===2&&isFinite(s.geo[0])&&isFinite(s.geo[1]))return {p:[+s.geo[0],+s.geo[1]],exact:false};
+  for(const q of [geoQ(s),String(s.city||'').trim()]){if(!q)continue;const g=geoGet(q);if(Array.isArray(g))return {p:g,exact:false}}
+  return null}
+// Find coordinates from city / address (OpenStreetMap). Only on the GitHub site; results are cached on this phone, and saved to the card when admin is logged in.
+let geoBusy=false;
+async function geocodeMissing(){
+  if(geoBusy||typeof claude!=='undefined')return;geoBusy=true;let changed=false;
+  try{for(const s of students){if(placeOf(s))continue;
+    const qs=[geoQ(s),String(s.city||'').trim()].filter((q,i,a)=>q&&a.indexOf(q)===i);
+    for(const q of qs){if(geoGet(q)!==null)continue;
+      try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en'}});const j=await r.json();
+        const v=j&&j[0]?[+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5)]:'none';LS.set('geo:'+q.toLowerCase(),JSON.stringify(v));
+        await new Promise(r=>setTimeout(r,1100));
+        if(Array.isArray(v)){changed=true;renderMap();if(canEdit&&db)db.doc('students/'+s.id).update({geo:v}).catch(()=>{});break}}
+      catch(e){}}}}
+  finally{geoBusy=false}
+  if(changed)renderMap()}
 function arc(a,b){const pts=[],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[1]-a[1],dy=b[0]-a[0],k=.18;const c=[mx-dx*k,my+dy*k];
   for(let t=0;t<=1.0001;t+=.05){const u=1-t;pts.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return pts}
-let map=null,mapLayer=null,leafletP=null;
-function loadLeaflet(){return leafletP||(leafletP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
-  const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';x.onload=res;x.onerror=()=>{leafletP=null;rej()};document.head.appendChild(x)}))}
+let map=null,mapLayer=null,pinLayer=null,leafletP=null;
+const loadJs=src=>new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=rej;document.head.appendChild(x)});
+const loadCss=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)};
+function loadLeaflet(){return leafletP||(leafletP=(async()=>{const B='https://cdn.jsdelivr.net/npm/';loadCss(B+'leaflet@1.9.4/dist/leaflet.css');await loadJs(B+'leaflet@1.9.4/dist/leaflet.js');
+  try{loadCss(B+'leaflet.markercluster@1.5.3/dist/MarkerCluster.css');await loadJs(B+'leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js')}catch(e){}})().catch(e=>{leafletP=null;throw e}))}
 async function renderMap(){
   if(!$('#v-map').classList.contains('on'))return;
-  const placed=students.map(s=>({s,p:placeOf(s)})).filter(x=>x.p).map(x=>({...x,km:kmTo(SCHOOL,x.p)})).sort((a,b)=>b.km-a.km);
+  const placed=students.map(s=>{const o=placeOf(s);return o&&{s,p:o.p,exact:o.exact}}).filter(Boolean).map(x=>({...x,km:kmTo(SCHOOL,x.p)})).sort((a,b)=>b.km-a.km);
   const missing=students.length-placed.length,outside=typeof claude==='undefined';
+  if(outside&&missing)geocodeMissing();
   $('#mN').textContent=placed.length;
   $('#mFar').textContent=placed.length?fmtKm(placed[0].km):'–';
   $('#mAvg').textContent=placed.length?fmtKm(placed.reduce((t,x)=>t+x.km,0)/placed.length):'–';
-  $('#mlist').innerHTML=placed.map(x=>'<button class="mrow" data-mid="'+esc(x.s.id)+'">'+avatar(x.s)+'<div><b>'+esc(x.s.name)+'</b><small>'+esc([x.s.occ,x.s.city].filter(Boolean).join(' · '))+'</small></div><span class="km">'+fmtKm(x.km)+'</span></button>').join('');
-  $('#mNote').textContent=(outside?'':'The map background shows on the GitHub site; here you see the lines and pins only. ')+(missing?missing+' classmate'+(missing>1?'s have':' has')+' no map location yet. In their card, paste coordinates like 19.98, 76.87 (a short maps.app.goo.gl link has no coordinates).':'');
+  $('#mlist').innerHTML=placed.map(x=>'<button class="mrow" data-mid="'+esc(x.s.id)+'">'+avatar(x.s)+'<div><b>'+esc(x.s.name)+'</b><small>'+esc([x.s.occ,x.s.city].filter(Boolean).join(' · '))+(x.exact?'':' · approx. from city')+'</small></div><span class="km">'+fmtKm(x.km)+'</span></button>').join('');
+  $('#mNote').textContent=(outside?'':'The map background and finding places from a city work on the GitHub site; here only exact coordinates show. ')+(missing?missing+' classmate'+(missing>1?'s':'')+' not on the map yet'+(outside&&geoBusy?' – looking up their city…':' – add a city, address or coordinates (like 19.98, 76.87) to their card.'):'');
   try{await loadLeaflet()}catch(e){$('#mNote').textContent='The map could not load. The list below still shows everyone’s distance from school.';return}
   const L=window.L;
   if(!map){map=L.map('mapbox',{zoomControl:true,attributionControl:true});
     if(outside)L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
-    mapLayer=L.layerGroup().addTo(map)}
-  mapLayer.clearLayers();
+    mapLayer=L.layerGroup().addTo(map);
+    pinLayer=(L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,spiderfyDistanceMultiplier:2.2,
+      iconCreateFunction:c=>{const ms=c.getAllChildMarkers().slice(0,3).map(m=>m.options.photo).filter(Boolean);
+        return L.divIcon({className:'',html:'<div class="mclus">'+ms.map((u,i)=>'<img src="'+u+'" alt="" style="left:'+(i*14)+'px">').join('')+'<b>'+c.getChildCount()+'</b></div>',iconSize:[70,50],iconAnchor:[35,25]})}}):L.layerGroup()).addTo(map)}
+  mapLayer.clearLayers();pinLayer.clearLayers();
   const schoolIcon=L.divIcon({className:'',html:'<div class="mschool"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg></div>',iconSize:[46,46],iconAnchor:[23,23]});
   L.marker(SCHOOL,{icon:schoolIcon,zIndexOffset:1000}).addTo(mapLayer).bindPopup('<b>'+esc(ev.school)+'</b><br>'+esc(ev.venue));
   const pts=[SCHOOL];
+  const byPlace=new Map();for(const x of placed){const k=x.p.join(',');byPlace.set(k,(byPlace.get(k)||0)+1)}
+  for(const [k,n] of byPlace){const p=k.split(',').map(Number);L.polyline(arc(SCHOOL,p),{color:'#f2a516',weight:Math.min(2+n,7),opacity:.9,dashArray:'6 6'}).addTo(mapLayer)}
   for(const x of placed){
-    L.polyline(arc(SCHOOL,x.p),{color:'#f2a516',weight:2.5,opacity:.9,dashArray:'6 6'}).addTo(mapLayer);
     const u=blob(x.s.photo)||safeImg(x.s.photoData);
     const first=String(x.s.name||'').trim().split(/\s+/).slice(0,2).join(' ');
     const ic=L.divIcon({className:'',html:'<div class="mpw"><div class="tear"><div>'+(u?'<img src="'+u+'" alt="">':'<span>'+esc(initials(x.s.name))+'</span>')+'</div></div><div class="nm">'+esc(first)+'</div></div>',iconSize:[120,78],iconAnchor:[60,56],popupAnchor:[0,-52]});
-    const m=L.marker(x.p,{icon:ic}).addTo(mapLayer);
+    const m=L.marker(x.p,{icon:ic,photo:u||''}).addTo(pinLayer);
     const w=digits(x.s.wa);
     m.bindPopup('<b>'+esc(x.s.name)+'</b><br>'+esc([x.s.occ,x.s.city].filter(Boolean).join(' · '))+'<br><b style="color:#2f7d32">'+fmtKm(x.km)+'</b> from school'+(w?'<br><a href="https://wa.me/'+waNum(w)+'" target="_blank" rel="noopener">WhatsApp</a>':''));
     x.marker=m;pts.push(x.p)}
   renderMap.placed=placed;
   setTimeout(()=>{map.invalidateSize();pts.length>1?map.fitBounds(pts,{padding:[40,40],maxZoom:11}):map.setView(SCHOOL,9)},60);
 }
-document.addEventListener('click',e=>{const r=e.target.closest('[data-mid]');if(!r||!map)return;const x=(renderMap.placed||[]).find(y=>y.s.id===r.dataset.mid);if(x){map.setView(x.p,12);x.marker.openPopup();$('#mapbox').scrollIntoView({behavior:'smooth',block:'center'})}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-mid]');if(!r||!map)return;const x=(renderMap.placed||[]).find(y=>y.s.id===r.dataset.mid);if(x){$('#mapbox').scrollIntoView({behavior:'smooth',block:'center'});if(pinLayer.zoomToShowLayer)pinLayer.zoomToShowLayer(x.marker,()=>x.marker.openPopup());else{map.setView(x.p,12);x.marker.openPopup()}}});
 
 function renderStudents(){renderDups();renderMap();
   const t=q.toLowerCase();
@@ -536,14 +572,23 @@ function listen(timer){
   db.collection('students').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);status('')}students=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));renderStudents()},fail);
   db.collection('photos').orderBy('at','desc').onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>imgOf(p));renderPhotos()},fail);
 }
-function showWho(){const w=$('#who');if(!sbMode||!sbRole){w.hidden=true;return}w.hidden=false;w.innerHTML='Logged in as <b>'+(sbRole==='admin'?'admin':'classmate')+'</b> · <button class="btn ghost" id="logout" style="min-height:36px;padding:0 12px">Switch login</button>';$('#logout').onclick=()=>{LS.set('sb-token','');location.reload()}}
+function setRole(r){document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.role===r));$('#gate').classList.toggle('admin',r==='admin');
+  $('#g-id').value=r==='admin'?'admin':'batch2000';$('#g-pw').value='';$('#gerr').textContent='';
+  $('#g-name').hidden=$('label[for=g-name]').hidden=r==='admin';$('#gf button:not([type=button])').textContent=r==='admin'?'Log in as admin':'Open';setTimeout(()=>$('#g-pw').focus(),50)}
+document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.role)));
+if(LS.get('login-as')==='admin'){LS.set('login-as','');setRole('admin')}
+function showWho(){const w=$('#who');if(!sbMode||!sbRole){w.hidden=true;return}w.hidden=false;
+  const adm=sbRole==='admin';
+  w.innerHTML='Logged in as <b>'+(adm?'admin':'classmate')+'</b> · '+(adm?'<button class="btn ghost" id="lo-c" style="min-height:40px;padding:0 14px">Log out</button>':'<button class="btn" id="lo-a" style="min-height:40px;padding:0 14px;background:linear-gradient(135deg,#f2a516,#e07b00)">Admin login</button> <button class="btn ghost" id="lo-c" style="min-height:40px;padding:0 14px">Log out</button>');
+  const out=as=>{LS.set('sb-token','');LS.set('login-as',as);location.reload()};
+  $('#lo-c').onclick=()=>out('');if($('#lo-a'))$('#lo-a').onclick=()=>out('admin')}
 function sbStart(){if(started)return;started=true;showWho();db=sbDb();assets=sbAssets;$('#addMe').hidden=false;gate();renderEvent();listen(null)}
 
 (async()=>{
   const timer=setTimeout(()=>status('Shared data can’t be reached yet. Showing event details.'),10000);
   if(typeof claude==='undefined'){clearTimeout(timer);
     if(!SB.key){ev.poster='';$('#poster').hidden=false;$('#posterImg').src='poster.jpg';status('Classmates and photos are shared through the Claude app link.');$('#addMe').hidden=true;$('#addPh').hidden=true;$('#phNote').textContent='Open the Claude app link to add and see photos.';return}
-    sbMode=true;renderEvent();
+    sbMode=true;$('.roles').hidden=false;renderEvent();
     const t=LS.get('sb-token');try{if(t&&await sbLogin(t))sbStart()}catch(e){status('Could not reach the database: '+(e.message||'error'))}
     gate();return}
   try{db=await claude.use('db')}catch(e){db=null}
