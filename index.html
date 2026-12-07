@@ -40,7 +40,7 @@ body.locked{overflow:hidden}
 <div class="gate" id="gate"><form id="gf" autocomplete="on">
   <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#2f7d32" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
   <h2>स्नेह मेळावा 2026</h2><p>Class 10, 1999–2000 · members only</p>
-  <label for="g-id">Login ID</label><input id="g-id" name="username" autocomplete="username" autocapitalize="none" required>
+  <label for="g-id">Login ID</label><input id="g-id" name="username" value="batch2000" autocomplete="username" autocapitalize="none" required>
   <label for="g-pw">Password</label><input id="g-pw" name="password" type="password" autocomplete="current-password" required>
   <label for="g-name">Your name <span class="note">(shown on photos you add)</span></label><input id="g-name" name="nm">
   <p id="gerr" style="color:#c0392b;min-height:22px;margin-top:8px"></p>
@@ -175,7 +175,7 @@ form textarea{min-height:76px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={title:'Get Together – स्नेह मेळावा',school:'श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही',batch:'वर्ग 10 वा, 1999–2000',date:'2026-12-20',time:'सकाळी 10 ते संध्याकाळी 5',venue:'शाळेतच – डोंगरकिन्ही',loc:'20.207430934152388, 76.8983052480534',act:'स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो',contact:'',poster:'',lid:'batch2000',salt:'6deb9ccca1dcca8f',pwh:'adbae1a6e4ae277008fea71baaf78a1a4614e27a2509073df33047e5962fc36b',driveFolder:'1vzH3poX0k2TdkN1UFjR2qCFZfhcRNP_6'};
+const DEF={title:'Get Together – स्नेह मेळावा',school:'श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही',batch:'वर्ग 10 वा, 1999–2000',date:'2026-12-20',time:'सकाळी 10 ते संध्याकाळी 5',venue:'शाळेतच – डोंगरकिन्ही',loc:'20.207430934152388, 76.8983052480534',act:'स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो',contact:'',poster:'',lid:'batch2000',salt:'6deb9ccca1dcca8f',pwh:'8c70c13803a4c8512e27515a207acfb79343e82679635945086ba27338e8e08f',driveFolder:'1vzH3poX0k2TdkN1UFjR2qCFZfhcRNP_6'};
 let ev={...DEF},students=[],photos=[],db=null,assets=null,mcp=null,user=null,canWrite=null,canEdit=false,q='';
 const MR=['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'];
 const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
