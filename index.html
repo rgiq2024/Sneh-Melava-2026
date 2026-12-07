@@ -29,6 +29,26 @@ button,input,textarea{font:inherit;color:inherit}
 <body>
 
 <style>
+.gate{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#2f7d32,#5ea24f 60%,#8cc276);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate[hidden]{display:none}
+.gate form{background:var(--card);color:var(--ink);width:100%;max-width:380px;border-radius:22px;padding:24px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.gate h2{font-size:26px;margin-bottom:2px}.gate p{margin:0 0 6px;color:var(--mute)}
+.gate label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.gate input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+body.locked{overflow:hidden}
+</style>
+<div class="gate" id="gate"><form id="gf" autocomplete="on">
+  <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#2f7d32" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <h2>स्नेह मेळावा 2026</h2><p>Class 10, 1999–2000 · members only</p>
+  <label for="g-id">Login ID</label><input id="g-id" name="username" autocomplete="username" autocapitalize="none" required>
+  <label for="g-pw">Password</label><input id="g-pw" name="password" type="password" autocomplete="current-password" required>
+  <label for="g-name">Your name <span class="note">(shown on photos you add)</span></label><input id="g-name" name="nm">
+  <p id="gerr" style="color:#c0392b;min-height:22px;margin-top:8px"></p>
+  <button class="btn" style="width:100%">Open</button>
+</form></div>
+<script>document.body.classList.add('locked')</script>
+
+<style>
 .hero{background:linear-gradient(160deg,#2f7d32,#4f9a45 60%,#7cb86a);color:#fff;position:relative;overflow:hidden;padding:22px 0 26px}
 .hero svg.leaf{position:absolute;opacity:.22;pointer-events:none}
 .hero .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
@@ -44,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
     <span class="tag" id="hBatch">वर्ग 10 वा, 1999–2000</span>
     <h1 id="hTitle">Get Together – स्नेह मेळावा</h1>
     <p id="hSchool">श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही</p>
-    <div class="when"><span id="hDate">12 Dec 2026</span><span id="hCount"></span></div>
+    <div class="when"><span id="hDate">20 Dec 2026</span><span id="hCount"></span></div>
   </div>
 </header>
 
@@ -81,9 +101,9 @@ button,input,textarea{font:inherit;color:inherit}
 </style>
 <section class="view" id="v-event">
   <div class="evcard">
-    <div class="big"><b id="eDate">12 डिसेंबर 2026</b><span id="eTime">सकाळी 10 ते संध्याकाळी 5</span></div>
+    <div class="big"><b id="eDate">20 डिसेंबर 2026</b><span id="eTime">सकाळी 10 ते संध्याकाळी 5</span></div>
     <div class="rows">
-      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h3>Venue</h3><p id="eVenue">शाळेतच – डोंगरकिन्ही</p><div class="acts"><a class="btn ghost" id="eMap" href="https://www.google.com/maps/search/?api=1&query=Dongarkinhi" target="_blank" rel="noopener">Open in Google Maps</a></div></div></div>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h3>Venue</h3><p id="eVenue">शाळेतच – डोंगरकिन्ही</p><div class="acts"><a class="btn ghost" id="eMap" href="https://www.google.com/maps/search/?api=1&query=20.207430934152388%2C76.8983052480534" target="_blank" rel="noopener">Open in Google Maps</a></div></div></div>
       <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4M5 11l1.5 9h11L19 11"/></svg><div><h3>Programme</h3><p id="eAct">स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो</p></div></div>
       <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div><h3>संपर्क · Contact</h3><p id="eContact">Organiser number not added yet</p><div class="acts" id="eContactActs"></div></div></div>
     </div>
@@ -120,6 +140,7 @@ button,input,textarea{font:inherit;color:inherit}
 <section class="view" id="v-photos">
   <div class="bar"><p style="margin:0;flex:1;font-weight:600" id="pcnt">Function photos</p><label class="btn" id="addPh" hidden>+ Add photos<input type="file" id="phFile" accept="image/*" multiple hidden></label></div>
   <p class="note" id="phNote"></p>
+  <p id="driveBar" hidden style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px"><button class="btn ghost" id="driveBtn">Save photos to my Google Drive</button><span class="note" id="driveNote"></span></p>
   <div class="gal" id="gal"></div>
 </section>
 </main>
@@ -154,8 +175,8 @@ form textarea{min-height:76px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={title:'Get Together – स्नेह मेळावा',school:'श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही',batch:'वर्ग 10 वा, 1999–2000',date:'2026-12-12',time:'सकाळी 10 ते संध्याकाळी 5',venue:'शाळेतच – डोंगरकिन्ही',loc:'',act:'स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो',contact:'',poster:''};
-let ev={...DEF},students=[],photos=[],db=null,assets=null,user=null,canWrite=null,canEdit=false,q='';
+const DEF={title:'Get Together – स्नेह मेळावा',school:'श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही',batch:'वर्ग 10 वा, 1999–2000',date:'2026-12-20',time:'सकाळी 10 ते संध्याकाळी 5',venue:'शाळेतच – डोंगरकिन्ही',loc:'20.207430934152388, 76.8983052480534',act:'स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो',contact:'',poster:'',lid:'batch2000',salt:'6deb9ccca1dcca8f',pwh:'adbae1a6e4ae277008fea71baaf78a1a4614e27a2509073df33047e5962fc36b',driveFolder:'1vzH3poX0k2TdkN1UFjR2qCFZfhcRNP_6'};
+let ev={...DEF},students=[],photos=[],db=null,assets=null,mcp=null,user=null,canWrite=null,canEdit=false,q='';
 const MR=['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'];
 const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const digits=s=>String(s||'').replace(/\D/g,'');
@@ -165,6 +186,12 @@ const mapUrl=(loc,addr)=>{if(/^https:\/\//.test(loc||''))return loc;const c=coor
 const blob=id=>/^[A-Za-z0-9_-]{8,64}$/.test(id||'')?'/_blob/'+id:'';
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const avatar=s=>{const u=blob(s.photo);return '<div class="av">'+(u?'<img src="'+u+'" alt="" loading="lazy">':esc(initials(s.name)))+'</div>'};
+const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function gate(){const lock=!!ev.pwh&&!canEdit&&LS.get('reunion-key')!==ev.pwh;$('#gate').hidden=!lock;document.body.classList.toggle('locked',lock)}
+$('#gf').onsubmit=async e=>{e.preventDefault();const id=$('#g-id').value.trim().toLowerCase(),pw=$('#g-pw').value;
+  if(await sha(ev.salt+id+':'+pw)===ev.pwh){LS.set('reunion-key',ev.pwh);const n=$('#g-name').value.trim();if(n)LS.set('reunion-name',n.slice(0,60));gate()}else $('#gerr').textContent='Login ID or password is wrong.'};
+$('#g-name').value=LS.get('reunion-name');
 function status(t){const e=$('#status');e.textContent=t||'';e.style.display=t?'block':'none'}
 
 function renderEvent(){
@@ -180,7 +207,7 @@ function renderEvent(){
   $('#eContact').textContent=c?ev.contact:'Organiser number not added yet';
   $('#eContactActs').innerHTML=c?'<a class="btn wa" href="https://wa.me/'+waNum(c)+'" target="_blank" rel="noopener">WhatsApp</a>':'';
   const pu=blob(ev.poster);$('#poster').hidden=!pu;if(pu)$('#posterImg').src=pu;
-  $('#editEvent').hidden=!canEdit;
+  $('#editEvent').hidden=!canEdit;$('#driveBar').hidden=!(canEdit&&mcp);gate();
 }
 
 function renderStudents(){
@@ -252,11 +279,14 @@ function eventForm(){
   const f=(k,l,t,ph)=>'<label for="e-'+k+'">'+l+'</label><input id="e-'+k+'" name="'+k+'" type="'+(t||'text')+'" value="'+esc(ev[k]||'')+'" placeholder="'+esc(ph||'')+'">';
   open('<h2 style="font-size:24px">Event details</h2><form id="ef">'+f('title','Title')+f('school','School')+f('batch','Batch')+f('date','Date','date')+f('time','Time')+f('venue','Venue')+
    f('loc','Venue map location','text','Google Maps link or lat, long')+f('act','Programme')+f('contact','Organiser mobile (संपर्क)','tel')+
+   '<label for="e-lid">Login ID for classmates</label><input id="e-lid" name="lid" value="'+esc(ev.lid||'batch2000')+'" autocapitalize="none"><label for="e-npw">New password <span class="note">(leave blank to keep the current one)</span></label><input id="e-npw" name="npw" type="text" autocomplete="off">'+
    (assets?'<label>Invitation poster</label><label class="btn ghost">Choose poster image<input type="file" id="pf" accept="image/*" hidden></label> <span class="note" id="pfn"></span>':'')+
    '<p id="eerr" class="note" style="color:#c0392b"></p><button class="btn" style="width:100%">Save event</button></form>');
   let poster=ev.poster;const pf=$('#pf');
   if(pf)pf.onchange=async()=>{$('#pfn').textContent='Uploading…';try{const r=await assets.upload(await shrink(pf.files[0],1600),{type:'image/jpeg'});poster=r.id;$('#pfn').textContent='Poster ready'}catch(e){$('#pfn').textContent='Upload failed'}};
   $('#ef').onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));for(const k in fd)fd[k]=String(fd[k]).trim().slice(0,400);
+    const npw=fd.npw,lid=(fd.lid||'batch2000').toLowerCase();delete fd.npw;fd.lid=lid;
+    if(npw||lid!==(ev.lid||'batch2000')){if(!npw){$('#eerr').textContent='Enter a new password when you change the login ID.';return}const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');fd.salt=salt;fd.pwh=await sha(salt+lid+':'+npw);LS.set('reunion-key',fd.pwh)}
     try{await db.doc('event/main').set({...ev,...fd,poster});close()}catch(err){$('#eerr').textContent='Could not save ('+(err&&err.code||'error')+').'}};
 }
 
@@ -279,13 +309,34 @@ $('#addMe').onclick=()=>studentForm();
 $('#editEvent').onclick=eventForm;
 $('#phFile').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length||!assets)return;
-  const by=(localStorage.getItem&&(()=>{try{return localStorage.getItem('reunion-name')}catch(x){return''}})())||'';
+  const by=LS.get('reunion-name');
   let ok=0;
   for(const [i,f] of files.entries()){status('Uploading photo '+(i+1)+' of '+files.length+'…');
     try{const r=await assets.upload(await shrink(f,1800),{type:'image/jpeg'});await db.collection('photos').doc().set({asset:r.id,caption:'',by,at:Date.now()});ok++}
     catch(err){status('A photo could not be added ('+(err&&err.code||'error')+').');}}
   if(ok===files.length)status('');
 };
+
+async function toB64(b){const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+const fid=r=>{const p=r&&r.payload;return p&&(p.id||(p.file&&p.file.id))||''};
+const DMSG={needs_reauth:'Reconnect Google Drive in claude.ai Settings → Connectors.',server_not_connected:'Add Google Drive in claude.ai Settings → Connectors.',approval_required:'Allow Google Drive for this page, then tap again.',not_in_manifest:'Google Drive is turned off for this page.',blocked_by_policy:'Your organisation blocks this Google Drive action.'};
+$('#driveBtn').onclick=async()=>{
+  const btn=$('#driveBtn'),note=$('#driveNote'),todo=photos.filter(p=>!p.drive);
+  if(!todo.length){note.textContent='All '+photos.length+' photos are already in your Drive.';return}
+  btn.disabled=true;let folder=ev.driveFolder,done=0;
+  try{
+    let fileArgs=false;try{fileArgs=!!(await mcp.listTools()).fileArgs}catch(e){}
+    if(!folder){note.textContent='Creating Drive folder…';folder=fid(await mcp.callTool('Google Drive','create_file',{title:'Sneh Melava 2026 – Photos',mimeType:'application/vnd.google-apps.folder',contentMimeType:'application/vnd.google-apps.folder'}));
+      if(!folder)throw{code:'tool_error',message:'No folder id returned'};await db.doc('event/main').update({driveFolder:folder})}
+    for(const p of todo){note.textContent='Saving '+(done+1)+' of '+todo.length+'…';
+      const b=await (await fetch(blob(p.asset))).blob(),name='photo-'+(p.at||Date.now())+'.jpg';
+      const content=fileArgs?{$file:{data:b,name,type:'image/jpeg'}}:(b.size<720000?await toB64(b):null);
+      if(!content){note.textContent='One photo is too large to send from this browser; skipped.';continue}
+      const id=fid(await mcp.callTool('Google Drive','create_file',{title:[p.caption,p.by].filter(Boolean).join(' – ')||name,parentId:folder,base64Content:content,contentMimeType:'image/jpeg',disableConversionToGoogleType:true}));
+      await db.doc('photos/'+p.id).update({drive:id||'saved'});done++}
+    note.textContent='Saved '+done+' photo'+(done===1?'':'s')+' to “Sneh Melava 2026 – Photos” in your Drive.';
+  }catch(e){note.textContent=(DMSG[e&&e.code]||('Stopped after '+done+' photo(s): '+(e&&(e.message||e.code)||'error')+'. Tap again to continue.'))}
+  btn.disabled=false};
 
 function route(){const v=(location.hash||'#event').slice(1);const ok=['event','classmates','photos'].includes(v)?v:'event';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
@@ -302,6 +353,7 @@ renderEvent();renderStudents();renderPhotos();
   try{canEdit=!!(await user?.canEdit())}catch(e){}
   try{canWrite=await user?.can('data.write')}catch(e){canWrite=null}
   try{assets=await claude.use('assets')}catch(e){assets=null}
+  if(canEdit){try{mcp=await claude.use('mcp')}catch(e){mcp=null}}
   $('#addPh').hidden=!assets;
   $('#phNote').textContent=assets?'Photos are resized and shared with all classmates.':'Only invited editors can upload photos. Send yours to the organiser on WhatsApp.';
   const fail=e=>{clearTimeout(timer);status('Shared data is unavailable right now.')};
