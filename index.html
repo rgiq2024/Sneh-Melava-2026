@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sneh Melava 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, nostalgic, like a school diary page passed around the class.
+   IDEA: the reunion invitation card, grown into a class register.
+   PICTURE: watercolour-green header with leaves; classmate cards like ID photos.
+   COLOUR and TYPE: leaf green #2f7d32 dominant, white paper, mint support, marigold accent; Mukta (Devanagari + Latin).
+   LAYOUT: mobile app: header, three tabs (Event, Classmates, Photos), bottom sheets. */
+:root{color-scheme:light dark;--bg:light-dark(#f6faf3,#0f1a12);--card:light-dark(#fff,#16241a);--ink:light-dark(#163a1c,#e4f1e2);--mute:light-dark(#5b725e,#9db7a0);--g:#2f7d32;--g2:light-dark(#e3f1df,#1d3322);--line:light-dark(#d5e6d0,#2a4230);--acc:#f2a516}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--g2);color:var(--ink)}.btn.wa{background:#1f9d55}.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[disabled]{opacity:.55}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(160deg,#2f7d32,#4f9a45 60%,#7cb86a);color:#fff;position:relative;overflow:hidden;padding:22px 0 26px}
+.hero svg.leaf{position:absolute;opacity:.22;pointer-events:none}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+.hero h1{font-size:clamp(28px,7vw,40px);font-weight:800;margin:10px 0 4px}
+.hero p{margin:0;opacity:.95}
+.hero .when{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.hero .when span{background:#fff;color:#1f5a23;border-radius:10px;padding:4px 12px;font-weight:700;white-space:nowrap}
+</style>
+<header class="hero">
+  <svg class="leaf" style="right:-30px;top:-20px;width:190px" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><path d="M50 95C20 70 18 35 50 5c32 30 30 65 0 90z"/><path d="M15 80C5 55 20 35 45 30 40 55 35 70 15 80z"/></g></svg>
+  <svg class="leaf" style="left:-40px;bottom:-50px;width:150px;transform:rotate(140deg)" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M50 95C20 70 18 35 50 5c32 30 30 65 0 90z"/></svg>
+  <div class="wrap" style="position:relative">
+    <span class="tag" id="hBatch">वर्ग 10 वा, 1999–2000</span>
+    <h1 id="hTitle">Get Together – स्नेह मेळावा</h1>
+    <p id="hSchool">श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही</p>
+    <div class="when"><span id="hDate">12 Dec 2026</span><span id="hCount"></span></div>
+  </div>
+</header>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;border-radius:12px}
+.tabs a svg{width:24px;height:24px}
+.tabs a.on{color:var(--g);background:var(--g2)}
+.view{display:none;padding:20px 0}.view.on{display:block}
+.status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--g2);font-size:14px;display:none}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#event" data-v="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Event</a>
+  <a href="#classmates" data-v="classmates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4 0 4 1.5 4.6 4"/></svg>Classmates</a>
+  <a href="#photos" data-v="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Photos</a>
+</nav>
+
+<main class="wrap">
+<p class="status" id="status"></p>
+
+<style>
+.evcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.evcard .big{background:var(--g2);padding:20px;display:grid;gap:4px}
+.evcard .big b{font-size:clamp(30px,8vw,44px);line-height:1.05;font-weight:800;color:var(--g)}
+.evcard .big span{font-size:20px;font-weight:600}
+.rows{padding:6px 20px 18px}
+.row{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.row:last-child{border:0}
+.row svg{width:26px;height:26px;color:var(--g);margin-top:2px}
+.row h3{font-size:13px;color:var(--mute);font-weight:600}
+.row p{margin:2px 0 0;font-size:18px;font-weight:600}
+.row .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.poster{margin-top:16px}.poster img{width:100%;border-radius:16px;display:block;border:1px solid var(--line)}
+</style>
+<section class="view" id="v-event">
+  <div class="evcard">
+    <div class="big"><b id="eDate">12 डिसेंबर 2026</b><span id="eTime">सकाळी 10 ते संध्याकाळी 5</span></div>
+    <div class="rows">
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><h3>Venue</h3><p id="eVenue">शाळेतच – डोंगरकिन्ही</p><div class="acts"><a class="btn ghost" id="eMap" href="https://www.google.com/maps/search/?api=1&query=Dongarkinhi" target="_blank" rel="noopener">Open in Google Maps</a></div></div></div>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4M5 11l1.5 9h11L19 11"/></svg><div><h3>Programme</h3><p id="eAct">स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो</p></div></div>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div><h3>संपर्क · Contact</h3><p id="eContact">Organiser number not added yet</p><div class="acts" id="eContactActs"></div></div></div>
+    </div>
+  </div>
+  <div class="poster" id="poster" hidden><img id="posterImg" alt="Invitation poster"></div>
+  <p style="margin-top:14px"><button class="btn ghost" id="editEvent" hidden>Edit event details</button></p>
+</section>
+
+<style>
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.bar input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
+.cnt{margin:0 0 12px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px 12px;text-align:center;cursor:pointer;display:block;width:100%;transition:transform .15s}
+.sc:hover{transform:translateY(-2px)}
+.av{width:86px;height:86px;border-radius:50%;margin:0 auto 8px;background:var(--g2);display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--g);overflow:hidden;border:3px solid var(--g2)}
+.av img{width:100%;height:100%;object-fit:cover}
+.sc b{display:block;font-size:16px;line-height:1.2}
+.sc small{display:block;color:var(--mute);font-size:13px;line-height:1.3;margin-top:3px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:28px 18px;text-align:center;color:var(--mute)}
+</style>
+<section class="view" id="v-classmates">
+  <div class="bar"><input id="q" type="search" placeholder="Search name, work, city…" aria-label="Search classmates"><button class="btn" id="addMe">+ Add</button></div>
+  <p class="cnt" id="cnt"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.gal{columns:2 160px;column-gap:10px}
+.gal button{display:block;width:100%;margin:0 0 10px;padding:0;border:0;background:none;cursor:pointer;break-inside:avoid;border-radius:14px;overflow:hidden;position:relative}
+.gal img{width:100%;display:block;background:var(--g2);min-height:80px}
+.gal span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:13px;color:#fff;text-align:start;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+</style>
+<section class="view" id="v-photos">
+  <div class="bar"><p style="margin:0;flex:1;font-weight:600" id="pcnt">Function photos</p><label class="btn" id="addPh" hidden>+ Add photos<input type="file" id="phFile" accept="image/*" multiple hidden></label></div>
+  <p class="note" id="phNote"></p>
+  <div class="gal" id="gal"></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet .x{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--g2);font-size:22px;cursor:pointer}
+.det{text-align:center}
+.det .av{width:130px;height:130px;font-size:44px}
+.det h2{font-size:28px}
+.det .occ{color:var(--mute);margin:2px 0 14px;font-size:17px}
+.kv{text-align:start;border-top:1px solid var(--line);margin-top:6px}
+.kv div{padding:10px 0;border-bottom:1px solid var(--line)}
+.kv dt{font-size:13px;color:var(--mute)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+form label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+form input,form textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
+form textarea{min-height:76px}
+.pick{display:flex;align-items:center;gap:14px}.pick .av{margin:0;width:72px;height:72px;font-size:24px}
+.lb{background:#000;max-width:none;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:0}
+.lb .strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.lb .strip figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.lb img{max-width:100%;max-height:78vh;object-fit:contain}
+.lb figcaption{color:#ddd;font-size:14px;margin-top:8px;text-align:center}
+.lb .tb{display:flex;gap:8px;padding:10px;justify-content:space-between;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={title:'Get Together – स्नेह मेळावा',school:'श्रीमती नर्मदाबाई अग्रवाल विद्यालय, डोंगरकिन्ही',batch:'वर्ग 10 वा, 1999–2000',date:'2026-12-12',time:'सकाळी 10 ते संध्याकाळी 5',venue:'शाळेतच – डोंगरकिन्ही',loc:'',act:'स्नेहभोजन, खेळ, आठवणी, ग्रुप फोटो',contact:'',poster:''};
+let ev={...DEF},students=[],photos=[],db=null,assets=null,user=null,canWrite=null,canEdit=false,q='';
+const MR=['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'];
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const digits=s=>String(s||'').replace(/\D/g,'');
+const waNum=s=>{let d=digits(s);if(d.length===10)d='91'+d;return d};
+const coords=s=>{const m=/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(s||'');return m?m[1]+','+m[2]:''};
+const mapUrl=(loc,addr)=>{if(/^https:\/\//.test(loc||''))return loc;const c=coords(loc);const qq=c||loc||addr;return qq?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qq):''};
+const blob=id=>/^[A-Za-z0-9_-]{8,64}$/.test(id||'')?'/_blob/'+id:'';
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const avatar=s=>{const u=blob(s.photo);return '<div class="av">'+(u?'<img src="'+u+'" alt="" loading="lazy">':esc(initials(s.name)))+'</div>'};
+function status(t){const e=$('#status');e.textContent=t||'';e.style.display=t?'block':'none'}
+
+function renderEvent(){
+  const d=pd(ev.date);
+  $('#hTitle').textContent=ev.title;$('#hSchool').textContent=ev.school;$('#hBatch').textContent=ev.batch;
+  $('#hDate').textContent=d?d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):ev.date;
+  $('#eDate').textContent=d?d.getDate()+' '+MR[d.getMonth()]+' '+d.getFullYear():ev.date;
+  $('#eTime').textContent=ev.time;$('#eVenue').textContent=ev.venue;$('#eAct').textContent=ev.act;
+  $('#eMap').href=mapUrl(ev.loc,ev.venue)||'#';
+  const n=new Date();n.setHours(0,0,0,0);const left=d?Math.round((d-n)/864e5):null;
+  $('#hCount').textContent=left==null?'':left>1?left+' days to go':left===1?'Tomorrow!':left===0?'Today!':'Thank you for coming';
+  const c=digits(ev.contact);
+  $('#eContact').textContent=c?ev.contact:'Organiser number not added yet';
+  $('#eContactActs').innerHTML=c?'<a class="btn wa" href="https://wa.me/'+waNum(c)+'" target="_blank" rel="noopener">WhatsApp</a>':'';
+  const pu=blob(ev.poster);$('#poster').hidden=!pu;if(pu)$('#posterImg').src=pu;
+  $('#editEvent').hidden=!canEdit;
+}
+
+function renderStudents(){
+  const t=q.toLowerCase();
+  const list=students.filter(s=>!t||[s.name,s.occ,s.addr,s.city].join(' ').toLowerCase().includes(t));
+  $('#cnt').textContent=students.length?(t?list.length+' of ':'')+students.length+' classmates':'';
+  $('#grid').innerHTML=list.length?list.map(s=>'<button class="sc" data-id="'+esc(s.id)+'">'+avatar(s)+'<b>'+esc(s.name)+'</b><small>'+esc(s.occ||'—')+'</small><small>'+esc(s.city||'')+'</small></button>').join('')
+   :'<div class="empty" style="grid-column:1/-1">'+(students.length?'No one matches “'+esc(q)+'”.':'No classmates yet. Tap <b>+ Add</b> to add your card first.')+'</div>';
+}
+
+function renderPhotos(){
+  $('#pcnt').textContent=photos.length?photos.length+' function photos':'Function photos';
+  $('#gal').innerHTML=photos.length?photos.map((p,i)=>'<button data-i="'+i+'"><img src="'+blob(p.asset)+'" alt="'+esc(p.caption||'Photo')+'" loading="lazy">'+(p.by||p.caption?'<span>'+esc(p.caption||'')+(p.by?' · '+esc(p.by):'')+'</span>':'')+'</button>').join('')
+   :'<div class="empty">No photos yet. Photos added here are visible to every classmate.</div>';
+}
+
+function open(html){$('#sheet').className='sheet';$('#sheet').innerHTML='<button class="x" aria-label="Close" data-close>×</button>'+html;$('#ov').classList.add('on');document.body.style.overflow='hidden'}
+function close(){$('#ov').classList.remove('on');document.body.style.overflow=''}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on'))return;if(e.key==='Escape')close();const s=$('.strip');if(s&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))s.scrollBy({left:(e.key==='ArrowRight'?1:-1)*s.clientWidth,behavior:'smooth'})});
+
+function showStudent(id){
+  const s=students.find(x=>x.id===id);if(!s)return;
+  const m=mapUrl(s.loc,[s.addr,s.city].filter(Boolean).join(', ')),w=digits(s.wa),ph=digits(s.phone);
+  const kv=[['Occupation',s.occ],['Current address',[s.addr,s.city].filter(Boolean).join(', ')],['Location',coords(s.loc)||(/^https/.test(s.loc||'')?'Google Maps pin':'')],['WhatsApp',s.wa],['Phone',s.phone],['Email',s.email],['A school memory',s.memory]].filter(r=>r[1]);
+  open('<div class="det">'+avatar(s)+'<h2>'+esc(s.name)+'</h2><p class="occ">'+esc(s.occ||'')+'</p>'+
+   '<div class="acts2">'+(w?'<a class="btn wa" href="https://wa.me/'+waNum(w)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+(m?'<a class="btn ghost" href="'+esc(m)+'" target="_blank" rel="noopener">Google Maps</a>':'')+'</div>'+
+   '<dl class="kv">'+kv.map(r=>'<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>'+
+   (canWrite!==false?'<p style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-edit="'+esc(s.id)+'">Edit card</button>'+(canEdit?'<button class="btn ghost" data-del="'+esc(s.id)+'">Remove</button>':'')+'</p>':'')+'</div>');
+}
+
+async function shrink(file,max){
+  try{const b=await createImageBitmap(file);const k=Math.min(1,max/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}
+}
+
+function studentForm(s){
+  s=s||{};let photo=s.photo||'';
+  const f=(k,l,t,ph)=>'<label for="f-'+k+'">'+l+'</label><input id="f-'+k+'" name="'+k+'" type="'+(t||'text')+'" value="'+esc(s[k]||'')+'" placeholder="'+esc(ph||'')+'">';
+  open('<h2 style="font-size:24px">'+(s.id?'Edit card':'Add my details')+'</h2><form id="sf">'+
+   '<div class="pick" style="margin-top:12px"><div id="pv">'+avatar(s)+'</div>'+(assets?'<label class="btn ghost" style="margin:0">Choose photo<input type="file" id="sp" accept="image/*" hidden></label>':'<span class="note">Photo upload is open to editors only. You can still save the card.</span>')+'</div>'+
+   f('name','Full name *','text')+f('occ','Occupation','text','e.g. Teacher, Farmer, Engineer at…')+f('addr','Current address','text','Area / street')+f('city','City','text')+
+   f('loc','Map location','text','Paste a Google Maps link, or lat, long like 19.98, 76.87')+'<p class="note" style="margin:4px 0 0">In Google Maps, long-press your home → copy the coordinates or Share → Copy link.</p>'+
+   f('wa','WhatsApp number','tel','10-digit mobile')+f('phone','Other phone','tel')+f('email','Email','email')+
+   '<label for="f-memory">A school memory</label><textarea id="f-memory" name="memory">'+esc(s.memory||'')+'</textarea>'+
+   '<p id="ferr" class="note" style="color:#c0392b"></p><button class="btn" style="width:100%" id="sbtn">Save card</button>'+
+   '<div id="waFallback"></div></form>');
+  const sp=$('#sp');
+  if(sp)sp.onchange=async()=>{const file=sp.files[0];if(!file)return;$('#sbtn').disabled=true;$('#ferr').textContent='Uploading photo…';
+    try{const r=await assets.upload(await shrink(file,700),{type:'image/jpeg'});photo=r.id;$('#pv').innerHTML='<div class="av"><img src="'+r.url+'" alt=""></div>';$('#ferr').textContent=''}catch(e){$('#ferr').textContent='Photo could not be uploaded ('+(e&&e.code||'error')+').'}
+    $('#sbtn').disabled=false};
+  $('#sf').onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
+    for(const k in fd)fd[k]=String(fd[k]).trim().slice(0,600);
+    if(!fd.name){$('#ferr').textContent='Please enter a name.';return}
+    const row={...fd,photo,updated:Date.now()};
+    if(!db||canWrite===false)return fallback(row);
+    $('#sbtn').disabled=true;
+    try{await (s.id?db.doc('students/'+s.id):db.collection('students').doc()).set(row);close()}
+    catch(err){$('#sbtn').disabled=false;if(err&&err.code==='invalid_argument'){canWrite=false;fallback(row)}else $('#ferr').textContent='Could not save ('+(err&&err.code||'error')+'). Please try again.'}};
+}
+
+function fallback(row){
+  const c=digits(ev.contact);
+  const txt='स्नेह मेळावा – my details%0A'+['Name: '+row.name,'Occupation: '+(row.occ||''),'Address: '+[row.addr,row.city].filter(Boolean).join(', '),'Location: '+(row.loc||''),'WhatsApp: '+(row.wa||''),'Email: '+(row.email||''),'Memory: '+(row.memory||'')].map(encodeURIComponent).join('%0A');
+  $('#ferr').textContent='You can view this page, but adding cards is limited to people the organiser invited as editors.';
+  $('#waFallback').innerHTML=c?'<a class="btn wa" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/'+waNum(c)+'?text='+txt+'">Send my details to the organiser on WhatsApp</a>':'<p class="note">Send your details to the organiser on WhatsApp.</p>';
+}
+
+function eventForm(){
+  const f=(k,l,t,ph)=>'<label for="e-'+k+'">'+l+'</label><input id="e-'+k+'" name="'+k+'" type="'+(t||'text')+'" value="'+esc(ev[k]||'')+'" placeholder="'+esc(ph||'')+'">';
+  open('<h2 style="font-size:24px">Event details</h2><form id="ef">'+f('title','Title')+f('school','School')+f('batch','Batch')+f('date','Date','date')+f('time','Time')+f('venue','Venue')+
+   f('loc','Venue map location','text','Google Maps link or lat, long')+f('act','Programme')+f('contact','Organiser mobile (संपर्क)','tel')+
+   (assets?'<label>Invitation poster</label><label class="btn ghost">Choose poster image<input type="file" id="pf" accept="image/*" hidden></label> <span class="note" id="pfn"></span>':'')+
+   '<p id="eerr" class="note" style="color:#c0392b"></p><button class="btn" style="width:100%">Save event</button></form>');
+  let poster=ev.poster;const pf=$('#pf');
+  if(pf)pf.onchange=async()=>{$('#pfn').textContent='Uploading…';try{const r=await assets.upload(await shrink(pf.files[0],1600),{type:'image/jpeg'});poster=r.id;$('#pfn').textContent='Poster ready'}catch(e){$('#pfn').textContent='Upload failed'}};
+  $('#ef').onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));for(const k in fd)fd[k]=String(fd[k]).trim().slice(0,400);
+    try{await db.doc('event/main').set({...ev,...fd,poster});close()}catch(err){$('#eerr').textContent='Could not save ('+(err&&err.code||'error')+').'}};
+}
+
+function lightbox(i){
+  open('');$('#sheet').className='sheet lb';
+  $('#sheet').innerHTML='<div class="strip">'+photos.map(p=>'<figure><img src="'+blob(p.asset)+'" alt="'+esc(p.caption||'Photo')+'"><figcaption>'+esc([p.caption,p.by].filter(Boolean).join(' · '))+'</figcaption></figure>').join('')+'</div>'+
+   '<div class="tb"><button class="btn ghost" data-nav="-1">‹ Prev</button><button class="btn ghost" data-close>Close</button><button class="btn ghost" data-nav="1">Next ›</button></div>';
+  const s=$('.strip');requestAnimationFrame(()=>s.scrollTo({left:i*s.clientWidth}));
+}
+
+document.addEventListener('click',e=>{
+  const sc=e.target.closest('.sc');if(sc)return showStudent(sc.dataset.id);
+  const ed=e.target.closest('[data-edit]');if(ed)return studentForm(students.find(s=>s.id===ed.dataset.edit));
+  const dl=e.target.closest('[data-del]');if(dl){if(dl.dataset.sure){db.doc('students/'+dl.dataset.del).delete().then(close,()=>status('Could not remove.'))}else{dl.dataset.sure=1;dl.textContent='Tap again to remove'}return}
+  const g=e.target.closest('.gal button');if(g)return lightbox(+g.dataset.i);
+  const nv=e.target.closest('[data-nav]');if(nv){const s=$('.strip');s.scrollBy({left:+nv.dataset.nav*s.clientWidth,behavior:'smooth'})}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();renderStudents()});
+$('#addMe').onclick=()=>studentForm();
+$('#editEvent').onclick=eventForm;
+$('#phFile').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||!assets)return;
+  const by=(localStorage.getItem&&(()=>{try{return localStorage.getItem('reunion-name')}catch(x){return''}})())||'';
+  let ok=0;
+  for(const [i,f] of files.entries()){status('Uploading photo '+(i+1)+' of '+files.length+'…');
+    try{const r=await assets.upload(await shrink(f,1800),{type:'image/jpeg'});await db.collection('photos').doc().set({asset:r.id,caption:'',by,at:Date.now()});ok++}
+    catch(err){status('A photo could not be added ('+(err&&err.code||'error')+').');}}
+  if(ok===files.length)status('');
+};
+
+function route(){const v=(location.hash||'#event').slice(1);const ok=['event','classmates','photos'].includes(v)?v:'event';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+renderEvent();renderStudents();renderPhotos();
+
+(async()=>{
+  const timer=setTimeout(()=>status('Shared data can’t be reached yet. Showing event details.'),10000);
+  if(typeof claude==='undefined'){clearTimeout(timer);ev.poster='';renderEvent();$('#poster').hidden=false;$('#posterImg').src='poster.jpg';status('Classmates and photos are shared through the Claude app link.');$('#addMe').hidden=true;return}
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);status('Sign in to see classmates and photos.');return}
+  try{user=await claude.use('user')}catch(e){}
+  try{canEdit=!!(await user?.canEdit())}catch(e){}
+  try{canWrite=await user?.can('data.write')}catch(e){canWrite=null}
+  try{assets=await claude.use('assets')}catch(e){assets=null}
+  $('#addPh').hidden=!assets;
+  $('#phNote').textContent=assets?'Photos are resized and shared with all classmates.':'Only invited editors can upload photos. Send yours to the organiser on WhatsApp.';
+  const fail=e=>{clearTimeout(timer);status('Shared data is unavailable right now.')};
+  db.doc('event/main').onSnapshot(s=>{if(s.exists)ev={...DEF,...s.data()};renderEvent()},fail);
+  db.collection('students').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);status('')}students=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));renderStudents()},fail);
+  db.collection('photos').orderBy('at','desc').onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>blob(p.asset));renderPhotos()},fail);
+})();
+}
+</script>
+</body>
+</html>
